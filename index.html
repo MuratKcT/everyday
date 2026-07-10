@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Good Morning! · Morning Habits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<!--
+  ============================================================
+  SETUP (5 minutes) — do this once:
+  1) Go to https://console.firebase.google.com, create a new
+     free project (you can skip Google Analytics).
+  2) Left menu > "Build > Firestore Database" > Create database >
+     select "Start in test mode" (region can be any nearby one).
+  3) Project settings (gear icon) > "Your apps" > "</> Web" to
+     register a new web app. It will give you a firebaseConfig object.
+  4) Replace the FIREBASE_CONFIG object below with your own values.
+  5) Optionally set APP_PIN to a 4-digit code (not real security,
+     just keeps random visitors out).
+  6) Upload this file to a GitHub repo and publish it via
+     Settings > Pages.
+  ============================================================
+-->
+<script>
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDGyKbqhCKA84OfxUpMAvc6UMAe8kbLwfQ",
+    authDomain: "selin-4500b.firebaseapp.com",
+    projectId: "selin-4500b",
+    storageBucket: "selin-4500b.firebasestorage.app",
+    messagingSenderId: "144548433164",
+    appId: "1:144548433164:web:7ee91d857376b3fe6d8d29"
+  };
+  const CHILD_NAME = "Champ";
+  const APP_PIN = "";
+  const COLLECTION_NAME = "habits_v1";
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<style>
+  :root{
+    --indigo: #23214A;
+    --dawn: #6C5B9E;
+    --gold: #FFC65C;
+    --sky: #7EC8E3;
+    --mint: #4ECDB6;
+    --plum: #8B5FBF;
+    --ink: #221F3B;
+    --card: #FFFDF9;
+    --line: rgba(34,31,59,0.10);
+    --radius: 20px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Nunito',sans-serif;
+    color:var(--ink);
+    background:#F3F1FA;
+    min-height:100vh;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ---- PIN GATE ---- */
+  #pinGate{
+    position:fixed; inset:0; background:var(--indigo);
+    display:flex; align-items:center; justify-content:center; z-index:50;
+  }
+  #pinGate.hidden{display:none;}
+  #pinBox{
+    background:var(--card); border-radius:var(--radius); padding:2rem 2.4rem;
+    text-align:center; width:min(90vw,320px);
+  }
+  #pinBox h2{font-family:'Baloo 2',sans-serif; margin:0 0 0.5rem; font-size:1.4rem;}
+  #pinBox input{
+    width:100%; font-size:1.5rem; text-align:center; letter-spacing:0.4rem;
+    padding:0.7rem; border-radius:12px; border:1px solid var(--line); margin:1rem 0;
+    font-family:'JetBrains Mono',monospace;
+  }
+  #pinBox button{
+    background:var(--plum); color:#fff; border:none; border-radius:12px;
+    padding:0.7rem 1.4rem; font-family:'Baloo 2'; font-size:1rem; cursor:pointer;
+  }
+  #pinError{color:#C6494A; font-size:0.85rem; min-height:1.2em;}
+
+  /* ---- SKY HERO ---- */
+  .sky{
+    position:relative; overflow:hidden; height:min(60vh,420px);
+    transition: background 1.4s ease;
+  }
+  .sky-layer{position:absolute; inset:0;}
+  .stars{position:absolute; inset:0; transition:opacity 1.2s ease;}
+  .star{position:absolute; width:3px; height:3px; background:#fff; border-radius:50%; animation:twinkle 3s ease-in-out infinite;}
+  @keyframes twinkle{0%,100%{opacity:0.2;} 50%{opacity:1;}}
+
+  .sun{
+    position:absolute; width:88px; height:88px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #FFE7A8, var(--gold));
+    left:50%; transform:translateX(-50%);
+    transition: bottom 1.6s cubic-bezier(.34,1.4,.64,1), box-shadow 1.6s ease;
+  }
+  .sun::before{
+    content:""; position:absolute; inset:-18px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,198,92,0.35), transparent 70%);
+  }
+
+  .cloud{
+    position:absolute; background:rgba(255,255,255,0.85); border-radius:40px;
+    filter: blur(0.3px); opacity:0; transition:opacity 1s ease;
+  }
+  .cloud::before,.cloud::after{content:""; position:absolute; background:inherit; border-radius:50%;}
+
+  .bird{
+    position:absolute; font-size:14px; opacity:0; transition:opacity 1.5s ease 0.5s;
+    color:var(--indigo);
+  }
+
+  .hero-text{
+    position:absolute; left:0; right:0; bottom:22px; text-align:center; z-index:5;
+  }
+  .hero-text h1{
+    font-family:'Baloo 2',sans-serif; font-weight:800; font-size:clamp(1.6rem,5vw,2.4rem);
+    margin:0; color:#fff; text-shadow:0 2px 14px rgba(0,0,0,0.25);
+  }
+  .hero-text p{
+    margin:0.3rem 0 0; color:#fff; opacity:0.92; font-weight:600;
+    font-size:0.95rem; text-shadow:0 1px 8px rgba(0,0,0,0.2);
+  }
+
+  .progress-track{
+    position:absolute; left:50%; transform:translateX(-50%); bottom:0;
+    width:min(92%,520px); height:6px; background:rgba(255,255,255,0.35);
+    border-radius:6px; overflow:hidden; z-index:5; margin-bottom:8px;
+  }
+  .progress-fill{
+    height:100%; width:0%; background:var(--gold);
+    transition:width 1s ease;
+  }
+
+  /* ---- MAIN ---- */
+  main{max-width:640px; margin:0 auto; padding:1.5rem 1.2rem 3rem;}
+
+  .habits{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:1.8rem;
+  }
+  @media (max-width:420px){ .habits{grid-template-columns:1fr;} }
+
+  .habit-card{
+    background:var(--card); border-radius:var(--radius); border:1px solid var(--line);
+    padding:1rem 1.1rem; display:flex; align-items:center; gap:12px; cursor:pointer;
+    user-select:none; transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    position:relative; overflow:hidden;
+  }
+  .habit-card:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(34,31,59,0.08);}
+  .habit-card:active{transform:scale(0.98);}
+  .habit-card.done{border-color:var(--mint); background:#F1FBF8;}
+  .habit-icon{
+    width:46px; height:46px; border-radius:14px; display:flex; align-items:center;
+    justify-content:center; font-size:1.5rem; flex-shrink:0;
+    background:#EFEBF9; transition:background .2s ease, transform .3s ease;
+  }
+  .habit-card.done .habit-icon{background:#D9F5EC; transform:scale(1.08) rotate(-4deg);}
+  .habit-label{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1rem; line-height:1.2;}
+  .habit-check{
+    margin-left:auto; width:26px; height:26px; border-radius:50%;
+    border:2px solid var(--line); display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; transition:all .2s ease; color:#fff; font-size:0.85rem;
+  }
+  .habit-card.done .habit-check{background:var(--mint); border-color:var(--mint);}
+
+  .burst{
+    position:absolute; inset:0; pointer-events:none;
+  }
+  .burst span{
+    position:absolute; top:50%; left:50%; font-size:14px;
+    animation: burst-fly .7s ease-out forwards;
+  }
+  @keyframes burst-fly{
+    0%{transform:translate(-50%,-50%) scale(0.4); opacity:1;}
+    100%{transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1); opacity:0;}
+  }
+
+  .celebrate{
+    text-align:center; padding:1rem; border-radius:var(--radius); background:linear-gradient(135deg,#FFF4DC,#FDEFFB);
+    font-family:'Baloo 2'; font-weight:700; color:var(--indigo); margin-bottom:1.8rem;
+    display:none; animation: pop-in .4s ease;
+  }
+  .celebrate.show{display:block;}
+  @keyframes pop-in{0%{transform:scale(0.85); opacity:0;} 100%{transform:scale(1); opacity:1;}}
+
+  section.panel{
+    background:var(--card); border-radius:var(--radius); border:1px solid var(--line);
+    padding:1.2rem 1.2rem 1.4rem; margin-bottom:1.2rem;
+  }
+  .panel h2{
+    font-family:'Baloo 2',sans-serif; font-size:1.05rem; margin:0 0 1rem; display:flex;
+    align-items:center; gap:8px;
+  }
+  .panel h2 .streak-num{
+    font-family:'JetBrains Mono',monospace; background:var(--gold); color:var(--indigo);
+    padding:2px 10px; border-radius:10px; font-size:0.85rem; margin-left:auto;
+  }
+
+  .strip{display:flex; gap:5px; overflow-x:auto; padding-bottom:6px;}
+  .day-cell{
+    flex-shrink:0; width:26px; height:26px; border-radius:8px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:0.6rem;
+    font-family:'JetBrains Mono',monospace; color:var(--ink); border:1px solid transparent;
+    transition:transform .15s ease;
+  }
+  .day-cell:hover{transform:scale(1.15); border-color:var(--plum);}
+  .day-cell.today{border-color:var(--indigo); border-width:2px;}
+
+  #dayDetail{
+    margin-top:1rem; padding-top:1rem; border-top:1px dashed var(--line); font-size:0.9rem;
+    display:none;
+  }
+  #dayDetail.show{display:block;}
+  #dayDetail .dd-title{font-family:'Baloo 2'; font-weight:700; margin-bottom:0.5rem;}
+  #dayDetail ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px;}
+  #dayDetail li{display:flex; align-items:center; gap:8px;}
+
+  footer{text-align:center; font-size:0.75rem; color:var(--dawn); padding-top:0.5rem;}
+</style>
+</head>
+<body>
+
+<div id="pinGate" class="hidden">
+  <div id="pinBox">
+    <h2>Hi there!</h2>
+    <p style="margin:0; color:var(--dawn); font-size:0.9rem;">Enter the code to continue</p>
+    <input id="pinInput" inputmode="numeric" maxlength="8" autocomplete="off">
+    <div id="pinError"></div>
+    <button id="pinSubmit">Enter</button>
+  </div>
+</div>
+
+<div class="sky" id="sky">
+  <div class="stars" id="stars"></div>
+  <div class="sun" id="sun" style="bottom:-60px;"></div>
+  <div id="cloudLayer"></div>
+  <div id="birdLayer"></div>
+  <div class="hero-text">
+    <h1 id="heroTitle">Good morning, <span id="childNameSpan"></span>!</h1>
+    <p id="heroSubtitle">Finish today's tasks and make the sun rise ☀️</p>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<main>
+  <div class="celebrate" id="celebrate">Amazing! 4/4 done today, the sun is shining bright!</div>
+
+  <div class="habits" id="habitGrid"></div>
+
+  <section class="panel">
+    <h2>Last 30 days <span class="streak-num" id="streakBadge">0 days</span></h2>
+    <div class="strip" id="strip"></div>
+    <div id="dayDetail">
+      <div class="dd-title" id="ddTitle"></div>
+      <ul id="ddList"></ul>
+    </div>
+  </section>
+
+  <footer>Data is stored on Firebase · synced across every device</footer>
+</main>
+
+<script>
+(function(){
+  const HABITS = [
+    { id:"yatak", label:"Make the bed", icon:"🛏️" },
+    { id:"dis",   label:"Brush teeth", icon:"🪥" },
+    { id:"yuz",   label:"Wash face", icon:"🧼" },
+    { id:"sac",   label:"Brush hair", icon:"💇" },
+    { id:"kitap", label:"Read a book", icon:"📖" }
+  ];
+
+  document.getElementById("childNameSpan").textContent = CHILD_NAME;
+
+  // ---------- PIN GATE ----------
+  function checkPin(){
+    if(!APP_PIN){ return; }
+    if(sessionStorage.getItem("pin_ok") === "1"){ return; }
+    const gate = document.getElementById("pinGate");
+    gate.classList.remove("hidden");
+    document.getElementById("pinSubmit").onclick = attempt;
+    document.getElementById("pinInput").addEventListener("keydown", e=>{ if(e.key==="Enter") attempt(); });
+    function attempt(){
+      const v = document.getElementById("pinInput").value.trim();
+      if(v === APP_PIN){
+        sessionStorage.setItem("pin_ok","1");
+        gate.classList.add("hidden");
+      } else {
+        document.getElementById("pinError").textContent = "Wrong code, try again.";
+      }
+    }
+  }
+  checkPin();
+
+  // ---------- FIREBASE ----------
+  let db = null;
+  let firebaseReady = false;
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.firestore();
+    firebaseReady = true;
+  }catch(e){
+    console.error("Could not initialize Firebase, check your config:", e);
+  }
+
+  function pad(n){ return n < 10 ? "0"+n : ""+n; }
+  function dateKey(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function todayKey(){ return dateKey(new Date()); }
+  const EN_DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const EN_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  let todayState = {};
+  let localMode = !firebaseReady;
+  let localStore = {}; // fallback: temporary in-memory storage if Firebase isn't configured (lost on refresh)
+
+  async function loadToday(){
+    const key = todayKey();
+    if(localMode){
+      todayState = localStore[key] || {};
+      render();
+      return;
+    }
+    try{
+      const doc = await db.collection(COLLECTION_NAME).doc(key).get();
+      todayState = doc.exists ? doc.data() : {};
+    }catch(e){
+      console.error("Could not read from Firestore, check your config:", e);
+      localMode = true;
+      todayState = localStore[key] || {};
+    }
+    render();
+  }
+
+  async function toggleHabit(habitId){
+    const key = todayKey();
+    todayState[habitId] = !todayState[habitId];
+    if(localMode){
+      localStore[key] = todayState;
+    } else {
+      try{
+        await db.collection(COLLECTION_NAME).doc(key).set(todayState, { merge:true });
+      }catch(e){
+        console.error("Could not write to Firestore:", e);
+      }
+    }
+    render();
+    loadHistory();
+  }
+
+  function completedCount(state){
+    return HABITS.reduce((n,h)=> n + (state[h.id] ? 1 : 0), 0);
+  }
+
+  function render(){
+    const grid = document.getElementById("habitGrid");
+    grid.innerHTML = "";
+    HABITS.forEach(h=>{
+      const done = !!todayState[h.id];
+      const card = document.createElement("div");
+      card.className = "habit-card" + (done ? " done" : "");
+      card.innerHTML =
+        '<div class="habit-icon">'+h.icon+'</div>' +
+        '<div class="habit-label">'+h.label+'</div>' +
+        '<div class="habit-check">'+(done ? "✓" : "")+'</div>' +
+        '<div class="burst"></div>';
+      card.addEventListener("click", ()=>{
+        const wasDone = done;
+        toggleHabit(h.id);
+        if(!wasDone) burstEmoji(card, h.icon);
+      });
+      grid.appendChild(card);
+    });
+
+    const n = completedCount(todayState);
+    updateSky(n);
+
+    const cel = document.getElementById("celebrate");
+    if(n === HABITS.length){ cel.classList.add("show"); } else { cel.classList.remove("show"); }
+  }
+
+  function burstEmoji(card, icon){
+    const burst = card.querySelector(".burst");
+    for(let i=0;i<6;i++){
+      const s = document.createElement("span");
+      s.textContent = icon === "📖" ? "⭐" : "✨";
+      const angle = (Math.PI*2*i)/6;
+      s.style.setProperty("--dx", (Math.cos(angle)*60)+"px");
+      s.style.setProperty("--dy", (Math.sin(angle)*60)+"px");
+      burst.appendChild(s);
+      setTimeout(()=> s.remove(), 750);
+    }
+  }
+
+  function updateSky(n){
+    const total = HABITS.length;
+    const pct = n/total;
+    const sky = document.getElementById("sky");
+    const sun = document.getElementById("sun");
+    const stars = document.getElementById("stars");
+    const progressFill = document.getElementById("progressFill");
+
+    const palettes = [
+      ["#23214A","#3B3470"],
+      ["#3E3A78","#6C5B9E"],
+      ["#5A4E9E","#B287BE"],
+      ["#7C6BB0","#E8A9C4"],
+      ["#7EC8E3","#FFD98F"],
+      ["#5FB8E0","#FFF4D6"]
+    ];
+    const [top,bottom] = palettes[n];
+    sky.style.background = "linear-gradient(180deg,"+top+","+bottom+")";
+
+    sun.style.bottom = (-60 + pct*220)+"px";
+    stars.style.opacity = Math.max(0, 1 - pct*1.4);
+    progressFill.style.width = (pct*100)+"%";
+
+    renderClouds(n);
+    document.getElementById("birdLayer").style.opacity = n===total ? "1" : "0";
+
+    const subs = [
+      "Good morning! Finish today's tasks and make the sun rise",
+      "Nice start, keep going",
+      "Making progress, doing great",
+      "Halfway there, keep it up",
+      "Almost done, just one more step",
+      "Amazing! The sky is fully lit"
+    ];
+    document.getElementById("heroSubtitle").textContent = subs[n];
+  }
+
+  function renderClouds(n){
+    const layer = document.getElementById("cloudLayer");
+    if(layer.dataset.built === "1") {
+      layer.style.opacity = n >= 1 ? "1" : "0.3";
+      return;
+    }
+    layer.dataset.built = "1";
+    const positions = [
+      {top:"15%", left:"8%", w:70, h:24, dur:38},
+      {top:"28%", left:"62%", w:90, h:28, dur:46},
+      {top:"8%", left:"40%", w:56, h:20, dur:33}
+    ];
+    positions.forEach((p,i)=>{
+      const c = document.createElement("div");
+      c.className = "cloud";
+      c.style.top = p.top; c.style.left = p.left;
+      c.style.width = p.w+"px"; c.style.height = p.h+"px";
+      c.style.opacity = "1";
+      c.style.animation = "drift "+p.dur+"s linear infinite";
+      layer.appendChild(c);
+    });
+    const styleTag = document.createElement("style");
+    styleTag.textContent = "@keyframes drift{0%{transform:translateX(-20px);}50%{transform:translateX(20px);}100%{transform:translateX(-20px);}}";
+    document.head.appendChild(styleTag);
+
+    const birds = document.getElementById("birdLayer");
+    ["18%","32%","46%"].forEach((left,i)=>{
+      const b = document.createElement("div");
+      b.className = "bird";
+      b.style.top = (10+i*4)+"%";
+      b.style.left = left;
+      b.textContent = "^";
+      b.style.fontFamily = "monospace";
+      b.style.fontWeight = "700";
+      birds.appendChild(b);
+    });
+  }
+
+  // ---------- HISTORY STRIP ----------
+  let selectedKey = null;
+
+  async function loadHistory(){
+    const strip = document.getElementById("strip");
+    strip.innerHTML = "";
+    const days = [];
+    const now = new Date();
+    for(let i=29;i>=0;i--){
+      const d = new Date(now);
+      d.setDate(d.getDate()-i);
+      days.push(d);
+    }
+
+    let dataMap = {};
+    if(!localMode){
+      try{
+        const keys = days.map(dateKey);
+        const results = await Promise.all(keys.map(k=> db.collection(COLLECTION_NAME).doc(k).get()));
+        results.forEach((doc,i)=>{ if(doc.exists) dataMap[keys[i]] = doc.data(); });
+      }catch(e){
+        console.error("Could not read history:", e);
+      }
+    } else {
+      dataMap = localStore;
+    }
+
+    let streak = 0;
+    for(let i=days.length-1;i>=0;i--){
+      const key = dateKey(days[i]);
+      const state = dataMap[key] || {};
+      const n = completedCount(state);
+      if(key === todayKey() && n < HABITS.length) continue;
+      if(n === HABITS.length) streak++; else break;
+    }
+    document.getElementById("streakBadge").textContent = streak + " days";
+
+    days.forEach(d=>{
+      const key = dateKey(d);
+      const state = dataMap[key] || {};
+      const n = completedCount(state);
+      const cell = document.createElement("div");
+      cell.className = "day-cell" + (key === todayKey() ? " today" : "");
+      const shades = ["#EDEBF5","#DCE3F2","#C7E8DC","#A9DFC4","#7FD3A9","#4ECDB6"];
+      cell.style.background = shades[n];
+      cell.textContent = d.getDate();
+      cell.title = d.getDate()+" "+EN_MONTHS[d.getMonth()]+" — "+n+"/"+HABITS.length;
+      cell.addEventListener("click", ()=> showDayDetail(d, state));
+      strip.appendChild(cell);
+    });
+
+    strip.scrollLeft = strip.scrollWidth;
+  }
+
+  function showDayDetail(d, state){
+    const box = document.getElementById("dayDetail");
+    box.classList.add("show");
+    document.getElementById("ddTitle").textContent =
+      EN_DAYS[d.getDay()]+", "+d.getDate()+" "+EN_MONTHS[d.getMonth()];
+    const list = document.getElementById("ddList");
+    list.innerHTML = "";
+    HABITS.forEach(h=>{
+      const li = document.createElement("li");
+      const done = !!state[h.id];
+      li.innerHTML = '<span style="opacity:'+(done?1:0.35)+'">'+h.icon+'</span> ' +
+        '<span style="text-decoration:'+(done?"none":"line-through")+'; opacity:'+(done?1:0.5)+'">'+h.label+'</span>';
+      list.appendChild(li);
+    });
+  }
+
+  // ---------- STARS ----------
+  (function makeStars(){
+    const layer = document.getElementById("stars");
+    for(let i=0;i<40;i++){
+      const s = document.createElement("div");
+      s.className = "star";
+      s.style.left = Math.random()*100+"%";
+      s.style.top = Math.random()*70+"%";
+      s.style.animationDelay = (Math.random()*3)+"s";
+      layer.appendChild(s);
+    }
+  })();
+
+  loadToday();
+  loadHistory();
+})();
+</script>
+</body>
+</html>
