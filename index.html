@@ -33,7 +33,7 @@
     messagingSenderId: "144548433164",
     appId: "1:144548433164:web:7ee91d857376b3fe6d8d29"
   };
-  const CHILD_NAME = "Champ";
+  const CHILD_NAME = "Selin";
   const APP_PIN = "";
   const COLLECTION_NAME = "habits_v1";
 </script>
@@ -49,6 +49,7 @@
     --sky: #7EC8E3;
     --mint: #4ECDB6;
     --plum: #8B5FBF;
+    --pink: #F0A8C4;
     --ink: #221F3B;
     --card: #FFFDF9;
     --line: rgba(34,31,59,0.10);
@@ -61,6 +62,7 @@
     color:var(--ink);
     background:#F3F1FA;
     min-height:100vh;
+    overflow-x:hidden;
   }
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
@@ -75,6 +77,7 @@
   #pinBox{
     background:var(--card); border-radius:var(--radius); padding:2rem 2.4rem;
     text-align:center; width:min(90vw,320px);
+    animation: pop-in .5s cubic-bezier(.34,1.56,.64,1);
   }
   #pinBox h2{font-family:'Baloo 2',sans-serif; margin:0 0 0.5rem; font-size:1.4rem;}
   #pinBox input{
@@ -85,39 +88,74 @@
   #pinBox button{
     background:var(--plum); color:#fff; border:none; border-radius:12px;
     padding:0.7rem 1.4rem; font-family:'Baloo 2'; font-size:1rem; cursor:pointer;
+    transition:transform .15s ease;
   }
+  #pinBox button:hover{transform:translateY(-2px) scale(1.03);}
+  #pinBox button:active{transform:scale(0.96);}
   #pinError{color:#C6494A; font-size:0.85rem; min-height:1.2em;}
 
   /* ---- SKY HERO ---- */
   .sky{
     position:relative; overflow:hidden; height:min(60vh,420px);
-    transition: background 1.4s ease;
+    transition: background 1.6s ease;
   }
-  .sky-layer{position:absolute; inset:0;}
   .stars{position:absolute; inset:0; transition:opacity 1.2s ease;}
   .star{position:absolute; width:3px; height:3px; background:#fff; border-radius:50%; animation:twinkle 3s ease-in-out infinite;}
-  @keyframes twinkle{0%,100%{opacity:0.2;} 50%{opacity:1;}}
+  @keyframes twinkle{0%,100%{opacity:0.15;} 50%{opacity:1;}}
 
-  .sun{
-    position:absolute; width:88px; height:88px; border-radius:50%;
-    background:radial-gradient(circle at 35% 35%, #FFE7A8, var(--gold));
-    left:50%; transform:translateX(-50%);
-    transition: bottom 1.6s cubic-bezier(.34,1.4,.64,1), box-shadow 1.6s ease;
+  .shooting-star{
+    position:absolute; width:2px; height:2px; background:#fff; border-radius:50%;
+    box-shadow:0 0 0 1px rgba(255,255,255,0.4);
+    animation: shoot 1.1s linear forwards;
   }
-  .sun::before{
-    content:""; position:absolute; inset:-18px; border-radius:50%;
-    background:radial-gradient(circle, rgba(255,198,92,0.35), transparent 70%);
+  .shooting-star::before{
+    content:""; position:absolute; top:50%; right:0; width:70px; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,0.9));
+    transform:translateY(-50%);
+  }
+  @keyframes shoot{
+    0%{transform:translate(0,0); opacity:1;}
+    85%{opacity:1;}
+    100%{transform:translate(-160px,160px); opacity:0;}
+  }
+
+  .sun-wrap{
+    position:absolute; left:50%; transform:translateX(-50%);
+    transition: bottom 1.8s cubic-bezier(.34,1.35,.64,1);
+    width:88px; height:88px;
+  }
+  .sun-rays{
+    position:absolute; inset:-40px; border-radius:50%;
+    background:conic-gradient(from 0deg, transparent 0deg, rgba(255,214,120,0.55) 8deg, transparent 22deg, transparent 45deg, rgba(255,214,120,0.4) 53deg, transparent 68deg, transparent 90deg, rgba(255,214,120,0.5) 98deg, transparent 112deg, transparent 135deg, rgba(255,214,120,0.4) 143deg, transparent 158deg, transparent 180deg, rgba(255,214,120,0.55) 188deg, transparent 202deg, transparent 225deg, rgba(255,214,120,0.4) 233deg, transparent 248deg, transparent 270deg, rgba(255,214,120,0.5) 278deg, transparent 292deg, transparent 315deg, rgba(255,214,120,0.4) 323deg, transparent 338deg, transparent 360deg);
+    animation: spin 18s linear infinite;
+    opacity:0.85;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .sun{
+    position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #FFE7A8, var(--gold));
+    animation: sunPulse 3.2s ease-in-out infinite;
+  }
+  @keyframes sunPulse{
+    0%,100%{ box-shadow:0 0 30px 6px rgba(255,198,92,0.35); }
+    50%{ box-shadow:0 0 46px 14px rgba(255,198,92,0.55); }
   }
 
   .cloud{
-    position:absolute; background:rgba(255,255,255,0.85); border-radius:40px;
-    filter: blur(0.3px); opacity:0; transition:opacity 1s ease;
+    position:absolute; background:rgba(255,255,255,0.88); border-radius:40px;
+    opacity:0; transition:opacity 1.4s ease;
   }
   .cloud::before,.cloud::after{content:""; position:absolute; background:inherit; border-radius:50%;}
 
   .bird{
-    position:absolute; font-size:14px; opacity:0; transition:opacity 1.5s ease 0.5s;
-    color:var(--indigo);
+    position:absolute; font-size:15px; opacity:0;
+    animation: flyAcross linear infinite;
+  }
+  @keyframes flyAcross{
+    0%{ transform:translate(-40px, 0) scaleX(-1); }
+    48%{ transform:translate(48vw, -14px) scaleX(-1); }
+    50%{ transform:translate(50vw, -14px) scaleX(1); }
+    100%{ transform:translate(110vw, 6px) scaleX(1); }
   }
 
   .hero-text{
@@ -126,10 +164,17 @@
   .hero-text h1{
     font-family:'Baloo 2',sans-serif; font-weight:800; font-size:clamp(1.6rem,5vw,2.4rem);
     margin:0; color:#fff; text-shadow:0 2px 14px rgba(0,0,0,0.25);
+    animation: fadeSlideUp .7s cubic-bezier(.2,.9,.3,1) both;
   }
   .hero-text p{
     margin:0.3rem 0 0; color:#fff; opacity:0.92; font-weight:600;
     font-size:0.95rem; text-shadow:0 1px 8px rgba(0,0,0,0.2);
+    animation: fadeSlideUp .7s cubic-bezier(.2,.9,.3,1) .1s both;
+    transition: opacity .3s ease;
+  }
+  @keyframes fadeSlideUp{
+    0%{ opacity:0; transform:translateY(14px); }
+    100%{ opacity:1; transform:translateY(0); }
   }
 
   .progress-track{
@@ -138,8 +183,22 @@
     border-radius:6px; overflow:hidden; z-index:5; margin-bottom:8px;
   }
   .progress-fill{
-    height:100%; width:0%; background:var(--gold);
-    transition:width 1s ease;
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--gold), #FFF0C4, var(--gold));
+    background-size:200% 100%;
+    transition:width 1.1s cubic-bezier(.34,1.2,.64,1);
+    animation: shimmer 2.4s linear infinite;
+  }
+  @keyframes shimmer{ 0%{background-position:0% 0;} 100%{background-position:200% 0;} }
+
+  .confetti-layer{ position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:6; }
+  .confetti-piece{
+    position:absolute; top:-16px; width:8px; height:14px; opacity:0.95;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall{
+    0%{ transform:translate(0,0) rotate(0deg); opacity:1; }
+    100%{ transform:translate(var(--cx), 340px) rotate(var(--cr)); opacity:0; }
   }
 
   /* ---- MAIN ---- */
@@ -153,49 +212,73 @@
   .habit-card{
     background:var(--card); border-radius:var(--radius); border:1px solid var(--line);
     padding:1rem 1.1rem; display:flex; align-items:center; gap:12px; cursor:pointer;
-    user-select:none; transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
-    position:relative; overflow:hidden;
+    user-select:none; transition:transform .18s cubic-bezier(.34,1.4,.64,1), box-shadow .18s ease, border-color .18s ease;
+    position:relative; overflow:hidden; will-change:transform;
+    opacity:1;
   }
-  .habit-card:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(34,31,59,0.08);}
-  .habit-card:active{transform:scale(0.98);}
+  .habit-card.enter{
+    opacity:0; animation: cardIn .5s cubic-bezier(.2,.9,.3,1) forwards;
+  }
+  @keyframes cardIn{
+    0%{ opacity:0; transform:translateY(16px) scale(0.97); }
+    100%{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  .habit-card.enter:nth-child(1){animation-delay:.05s;}
+  .habit-card.enter:nth-child(2){animation-delay:.12s;}
+  .habit-card.enter:nth-child(3){animation-delay:.19s;}
+  .habit-card.enter:nth-child(4){animation-delay:.26s;}
+  .habit-card.enter:nth-child(5){animation-delay:.33s;}
+  .habit-card:hover{box-shadow:0 14px 28px rgba(34,31,59,0.10);}
+  .habit-card:active{transform:scale(0.97) !important;}
   .habit-card.done{border-color:var(--mint); background:#F1FBF8;}
   .habit-icon{
     width:46px; height:46px; border-radius:14px; display:flex; align-items:center;
     justify-content:center; font-size:1.5rem; flex-shrink:0;
-    background:#EFEBF9; transition:background .2s ease, transform .3s ease;
+    background:#EFEBF9; transition:background .2s ease;
   }
-  .habit-card.done .habit-icon{background:#D9F5EC; transform:scale(1.08) rotate(-4deg);}
+  .habit-card.done .habit-icon{background:#D9F5EC; animation: iconBounce .5s cubic-bezier(.34,1.7,.64,1);}
+  @keyframes iconBounce{
+    0%{ transform:scale(1) rotate(0deg); }
+    35%{ transform:scale(1.35) rotate(-10deg); }
+    65%{ transform:scale(0.92) rotate(6deg); }
+    100%{ transform:scale(1.08) rotate(-4deg); }
+  }
   .habit-label{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1rem; line-height:1.2;}
   .habit-check{
     margin-left:auto; width:26px; height:26px; border-radius:50%;
     border:2px solid var(--line); display:flex; align-items:center; justify-content:center;
-    flex-shrink:0; transition:all .2s ease; color:#fff; font-size:0.85rem;
+    flex-shrink:0; transition:all .25s cubic-bezier(.34,1.6,.64,1); color:#fff; font-size:0.85rem;
   }
-  .habit-card.done .habit-check{background:var(--mint); border-color:var(--mint);}
+  .habit-card.done .habit-check{background:var(--mint); border-color:var(--mint); transform:scale(1.12);}
 
-  .burst{
-    position:absolute; inset:0; pointer-events:none;
+  .ripple{
+    position:absolute; border-radius:50%; background:rgba(139,95,191,0.25);
+    transform:scale(0); animation: rippleOut .6s ease-out forwards; pointer-events:none;
   }
+  @keyframes rippleOut{ to{ transform:scale(1); opacity:0; } }
+
+  .burst{ position:absolute; inset:0; pointer-events:none; }
   .burst span{
     position:absolute; top:50%; left:50%; font-size:14px;
-    animation: burst-fly .7s ease-out forwards;
+    animation: burst-fly .75s ease-out forwards;
   }
   @keyframes burst-fly{
-    0%{transform:translate(-50%,-50%) scale(0.4); opacity:1;}
-    100%{transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1); opacity:0;}
+    0%{transform:translate(-50%,-50%) scale(0.4) rotate(0deg); opacity:1;}
+    100%{transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 24px)) scale(1.15) rotate(var(--dr)); opacity:0;}
   }
 
   .celebrate{
     text-align:center; padding:1rem; border-radius:var(--radius); background:linear-gradient(135deg,#FFF4DC,#FDEFFB);
     font-family:'Baloo 2'; font-weight:700; color:var(--indigo); margin-bottom:1.8rem;
-    display:none; animation: pop-in .4s ease;
+    display:none;
   }
-  .celebrate.show{display:block;}
+  .celebrate.show{display:block; animation: pop-in .45s cubic-bezier(.34,1.56,.64,1);}
   @keyframes pop-in{0%{transform:scale(0.85); opacity:0;} 100%{transform:scale(1); opacity:1;}}
 
   section.panel{
     background:var(--card); border-radius:var(--radius); border:1px solid var(--line);
     padding:1.2rem 1.2rem 1.4rem; margin-bottom:1.2rem;
+    opacity:0; animation: cardIn .5s cubic-bezier(.2,.9,.3,1) .4s forwards;
   }
   .panel h2{
     font-family:'Baloo 2',sans-serif; font-size:1.05rem; margin:0 0 1rem; display:flex;
@@ -204,6 +287,13 @@
   .panel h2 .streak-num{
     font-family:'JetBrains Mono',monospace; background:var(--gold); color:var(--indigo);
     padding:2px 10px; border-radius:10px; font-size:0.85rem; margin-left:auto;
+    transition:transform .2s ease;
+  }
+  .streak-num.pulse{ animation: streakPulse .5s cubic-bezier(.34,1.7,.64,1); }
+  @keyframes streakPulse{
+    0%{ transform:scale(1); }
+    40%{ transform:scale(1.35) rotate(-4deg); }
+    100%{ transform:scale(1); }
   }
 
   .strip{display:flex; gap:5px; overflow-x:auto; padding-bottom:6px;}
@@ -211,16 +301,19 @@
     flex-shrink:0; width:26px; height:26px; border-radius:8px; cursor:pointer;
     display:flex; align-items:center; justify-content:center; font-size:0.6rem;
     font-family:'JetBrains Mono',monospace; color:var(--ink); border:1px solid transparent;
-    transition:transform .15s ease;
+    transition:transform .15s cubic-bezier(.34,1.6,.64,1), border-color .15s ease;
+    opacity:0; animation: dayIn .35s ease forwards;
   }
-  .day-cell:hover{transform:scale(1.15); border-color:var(--plum);}
+  @keyframes dayIn{ 0%{opacity:0; transform:translateY(6px);} 100%{opacity:1; transform:translateY(0);} }
+  .day-cell:hover{transform:scale(1.22); border-color:var(--plum);}
   .day-cell.today{border-color:var(--indigo); border-width:2px;}
 
   #dayDetail{
-    margin-top:1rem; padding-top:1rem; border-top:1px dashed var(--line); font-size:0.9rem;
-    display:none;
+    margin-top:0; padding-top:0; border-top:1px dashed var(--line); font-size:0.9rem;
+    max-height:0; overflow:hidden; opacity:0;
+    transition: max-height .35s cubic-bezier(.2,.9,.3,1), opacity .3s ease, margin-top .35s ease, padding-top .35s ease;
   }
-  #dayDetail.show{display:block;}
+  #dayDetail.show{ max-height:200px; opacity:1; margin-top:1rem; padding-top:1rem; }
   #dayDetail .dd-title{font-family:'Baloo 2'; font-weight:700; margin-bottom:0.5rem;}
   #dayDetail ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px;}
   #dayDetail li{display:flex; align-items:center; gap:8px;}
@@ -242,9 +335,14 @@
 
 <div class="sky" id="sky">
   <div class="stars" id="stars"></div>
-  <div class="sun" id="sun" style="bottom:-60px;"></div>
+  <div id="shootingLayer"></div>
+  <div class="sun-wrap" id="sunWrap" style="bottom:-60px;">
+    <div class="sun-rays"></div>
+    <div class="sun" id="sun"></div>
+  </div>
   <div id="cloudLayer"></div>
   <div id="birdLayer"></div>
+  <div class="confetti-layer" id="confettiLayer"></div>
   <div class="hero-text">
     <h1 id="heroTitle">Good morning, <span id="childNameSpan"></span>!</h1>
     <p id="heroSubtitle">Finish today's tasks and make the sun rise ☀️</p>
@@ -253,7 +351,7 @@
 </div>
 
 <main>
-  <div class="celebrate" id="celebrate">Amazing! 4/4 done today, the sun is shining bright!</div>
+  <div class="celebrate" id="celebrate">Amazing! All done today, the sun is shining bright!</div>
 
   <div class="habits" id="habitGrid"></div>
 
@@ -278,8 +376,11 @@
     { id:"sac",   label:"Brush hair", icon:"💇" },
     { id:"kitap", label:"Read a book", icon:"📖" }
   ];
+  const REDUCE_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   document.getElementById("childNameSpan").textContent = CHILD_NAME;
+  document.getElementById("celebrate").textContent =
+    "Amazing! " + HABITS.length + "/" + HABITS.length + " done today, the sun is shining bright!";
 
   // ---------- PIN GATE ----------
   function checkPin(){
@@ -321,12 +422,14 @@
   let todayState = {};
   let localMode = !firebaseReady;
   let localStore = {}; // fallback: temporary in-memory storage if Firebase isn't configured (lost on refresh)
+  let lastCompletedCount = -1;
+  let lastStreak = -1;
 
   async function loadToday(){
     const key = todayKey();
     if(localMode){
       todayState = localStore[key] || {};
-      render();
+      render(true);
       return;
     }
     try{
@@ -337,7 +440,7 @@
       localMode = true;
       todayState = localStore[key] || {};
     }
-    render();
+    render(true);
   }
 
   async function toggleHabit(habitId){
@@ -352,7 +455,7 @@
         console.error("Could not write to Firestore:", e);
       }
     }
-    render();
+    render(false);
     loadHistory();
   }
 
@@ -360,51 +463,103 @@
     return HABITS.reduce((n,h)=> n + (state[h.id] ? 1 : 0), 0);
   }
 
-  function render(){
+  function render(isInitial){
     const grid = document.getElementById("habitGrid");
     grid.innerHTML = "";
     HABITS.forEach(h=>{
       const done = !!todayState[h.id];
       const card = document.createElement("div");
-      card.className = "habit-card" + (done ? " done" : "");
+      card.className = "habit-card" + (done ? " done" : "") + (isInitial ? " enter" : "");
       card.innerHTML =
         '<div class="habit-icon">'+h.icon+'</div>' +
         '<div class="habit-label">'+h.label+'</div>' +
         '<div class="habit-check">'+(done ? "✓" : "")+'</div>' +
         '<div class="burst"></div>';
-      card.addEventListener("click", ()=>{
+      card.addEventListener("click", (ev)=>{
         const wasDone = done;
+        spawnRipple(card, ev);
         toggleHabit(h.id);
         if(!wasDone) burstEmoji(card, h.icon);
       });
+      if(!REDUCE_MOTION){
+        card.addEventListener("mousemove", (ev)=> tiltCard(card, ev));
+        card.addEventListener("mouseleave", ()=>{ card.style.transform = ""; });
+      }
       grid.appendChild(card);
     });
 
     const n = completedCount(todayState);
-    updateSky(n);
+    updateSky(n, isInitial);
 
     const cel = document.getElementById("celebrate");
     if(n === HABITS.length){ cel.classList.add("show"); } else { cel.classList.remove("show"); }
+
+    if(n === HABITS.length && lastCompletedCount !== HABITS.length && lastCompletedCount !== -1){
+      spawnConfetti();
+    }
+    lastCompletedCount = n;
+  }
+
+  function tiltCard(card, ev){
+    const rect = card.getBoundingClientRect();
+    const px = (ev.clientX - rect.left) / rect.width - 0.5;
+    const py = (ev.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = "perspective(500px) rotateX("+(-py*6)+"deg) rotateY("+(px*6)+"deg) translateY(-2px)";
+  }
+
+  function spawnRipple(card, ev){
+    const rect = card.getBoundingClientRect();
+    const r = document.createElement("div");
+    r.className = "ripple";
+    const size = Math.max(rect.width, rect.height) * 1.4;
+    r.style.width = size+"px";
+    r.style.height = size+"px";
+    r.style.left = ((ev.clientX - rect.left) - size/2)+"px";
+    r.style.top = ((ev.clientY - rect.top) - size/2)+"px";
+    card.appendChild(r);
+    setTimeout(()=> r.remove(), 650);
   }
 
   function burstEmoji(card, icon){
+    if(REDUCE_MOTION) return;
     const burst = card.querySelector(".burst");
-    for(let i=0;i<6;i++){
+    const pieces = icon === "📖" ? ["⭐","✨"] : ["✨","💫"];
+    for(let i=0;i<7;i++){
       const s = document.createElement("span");
-      s.textContent = icon === "📖" ? "⭐" : "✨";
-      const angle = (Math.PI*2*i)/6;
-      s.style.setProperty("--dx", (Math.cos(angle)*60)+"px");
-      s.style.setProperty("--dy", (Math.sin(angle)*60)+"px");
+      s.textContent = pieces[i % pieces.length];
+      const angle = (Math.PI*2*i)/7 + Math.random()*0.4;
+      const dist = 50 + Math.random()*24;
+      s.style.setProperty("--dx", (Math.cos(angle)*dist)+"px");
+      s.style.setProperty("--dy", (Math.sin(angle)*dist)+"px");
+      s.style.setProperty("--dr", (Math.random()*140-70)+"deg");
       burst.appendChild(s);
-      setTimeout(()=> s.remove(), 750);
+      setTimeout(()=> s.remove(), 800);
     }
   }
 
-  function updateSky(n){
+  function spawnConfetti(){
+    if(REDUCE_MOTION) return;
+    const layer = document.getElementById("confettiLayer");
+    const colors = ["#FFC65C","#4ECDB6","#8B5FBF","#F0A8C4","#7EC8E3"];
+    for(let i=0;i<36;i++){
+      const c = document.createElement("div");
+      c.className = "confetti-piece";
+      c.style.left = (Math.random()*100)+"%";
+      c.style.background = colors[i % colors.length];
+      c.style.setProperty("--cx", (Math.random()*120-60)+"px");
+      c.style.setProperty("--cr", (Math.random()*520-260)+"deg");
+      c.style.animationDuration = (1.4 + Math.random()*1.1)+"s";
+      c.style.animationDelay = (Math.random()*0.4)+"s";
+      layer.appendChild(c);
+      setTimeout(()=> c.remove(), 3000);
+    }
+  }
+
+  function updateSky(n, isInitial){
     const total = HABITS.length;
     const pct = n/total;
     const sky = document.getElementById("sky");
-    const sun = document.getElementById("sun");
+    const sunWrap = document.getElementById("sunWrap");
     const stars = document.getElementById("stars");
     const progressFill = document.getElementById("progressFill");
 
@@ -419,12 +574,17 @@
     const [top,bottom] = palettes[n];
     sky.style.background = "linear-gradient(180deg,"+top+","+bottom+")";
 
-    sun.style.bottom = (-60 + pct*220)+"px";
+    sunWrap.style.bottom = (-60 + pct*220)+"px";
     stars.style.opacity = Math.max(0, 1 - pct*1.4);
     progressFill.style.width = (pct*100)+"%";
 
     renderClouds(n);
-    document.getElementById("birdLayer").style.opacity = n===total ? "1" : "0";
+    const birdLayer = document.getElementById("birdLayer");
+    if(n === total){
+      birdLayer.style.opacity = "1";
+    } else {
+      birdLayer.style.opacity = "0";
+    }
 
     const subs = [
       "Good morning! Finish today's tasks and make the sun rise",
@@ -435,19 +595,45 @@
       "Amazing! The sky is fully lit"
     ];
     document.getElementById("heroSubtitle").textContent = subs[n];
+
+    manageShootingStars(pct);
+  }
+
+  let shootingTimer = null;
+  function manageShootingStars(pct){
+    if(REDUCE_MOTION) return;
+    const shouldRun = pct < 0.9;
+    if(shouldRun && !shootingTimer){
+      const layer = document.getElementById("shootingLayer");
+      const spawn = ()=>{
+        const s = document.createElement("div");
+        s.className = "shooting-star";
+        s.style.top = (Math.random()*35)+"%";
+        s.style.left = (30+Math.random()*55)+"%";
+        layer.appendChild(s);
+        setTimeout(()=> s.remove(), 1200);
+        shootingTimer = setTimeout(spawn, 4000 + Math.random()*5000);
+      };
+      shootingTimer = setTimeout(spawn, 2500 + Math.random()*3000);
+    } else if(!shouldRun && shootingTimer){
+      clearTimeout(shootingTimer);
+      shootingTimer = null;
+    }
   }
 
   function renderClouds(n){
     const layer = document.getElementById("cloudLayer");
     if(layer.dataset.built === "1") {
-      layer.style.opacity = n >= 1 ? "1" : "0.3";
+      layer.style.opacity = n >= 1 ? "1" : "0.35";
       return;
     }
     layer.dataset.built = "1";
     const positions = [
-      {top:"15%", left:"8%", w:70, h:24, dur:38},
-      {top:"28%", left:"62%", w:90, h:28, dur:46},
-      {top:"8%", left:"40%", w:56, h:20, dur:33}
+      {top:"15%", left:"6%", w:70, h:24, dur:36, bob:5},
+      {top:"30%", left:"64%", w:92, h:28, dur:44, bob:7},
+      {top:"6%", left:"38%", w:56, h:20, dur:31, bob:4},
+      {top:"22%", left:"84%", w:50, h:18, dur:40, bob:6},
+      {top:"40%", left:"18%", w:60, h:20, dur:34, bob:5}
     ];
     positions.forEach((p,i)=>{
       const c = document.createElement("div");
@@ -455,29 +641,36 @@
       c.style.top = p.top; c.style.left = p.left;
       c.style.width = p.w+"px"; c.style.height = p.h+"px";
       c.style.opacity = "1";
-      c.style.animation = "drift "+p.dur+"s linear infinite";
+      c.style.setProperty("--bob", p.bob+"px");
+      c.style.animation = "drift"+i+" "+p.dur+"s ease-in-out infinite";
       layer.appendChild(c);
+      const styleTag = document.createElement("style");
+      styleTag.textContent =
+        "@keyframes drift"+i+"{"+
+        "0%{transform:translate(-20px,0);}"+
+        "50%{transform:translate(20px,-"+p.bob+"px);}"+
+        "100%{transform:translate(-20px,0);}}";
+      document.head.appendChild(styleTag);
     });
-    const styleTag = document.createElement("style");
-    styleTag.textContent = "@keyframes drift{0%{transform:translateX(-20px);}50%{transform:translateX(20px);}100%{transform:translateX(-20px);}}";
-    document.head.appendChild(styleTag);
 
     const birds = document.getElementById("birdLayer");
-    ["18%","32%","46%"].forEach((left,i)=>{
+    [
+      {left:"0%", top:"14%", dur:9, delay:0},
+      {left:"0%", top:"22%", dur:11, delay:1.2},
+      {left:"0%", top:"9%", dur:10, delay:2.4}
+    ].forEach(p=>{
       const b = document.createElement("div");
       b.className = "bird";
-      b.style.top = (10+i*4)+"%";
-      b.style.left = left;
-      b.textContent = "^";
-      b.style.fontFamily = "monospace";
-      b.style.fontWeight = "700";
+      b.style.top = p.top;
+      b.style.left = p.left;
+      b.textContent = "🕊";
+      b.style.animationDuration = p.dur+"s";
+      b.style.animationDelay = p.delay+"s";
       birds.appendChild(b);
     });
   }
 
   // ---------- HISTORY STRIP ----------
-  let selectedKey = null;
-
   async function loadHistory(){
     const strip = document.getElementById("strip");
     strip.innerHTML = "";
@@ -510,14 +703,22 @@
       if(key === todayKey() && n < HABITS.length) continue;
       if(n === HABITS.length) streak++; else break;
     }
-    document.getElementById("streakBadge").textContent = streak + " days";
+    const badge = document.getElementById("streakBadge");
+    badge.textContent = streak + " days";
+    if(lastStreak !== -1 && streak !== lastStreak){
+      badge.classList.remove("pulse");
+      void badge.offsetWidth;
+      badge.classList.add("pulse");
+    }
+    lastStreak = streak;
 
-    days.forEach(d=>{
+    days.forEach((d,idx)=>{
       const key = dateKey(d);
       const state = dataMap[key] || {};
       const n = completedCount(state);
       const cell = document.createElement("div");
       cell.className = "day-cell" + (key === todayKey() ? " today" : "");
+      cell.style.animationDelay = (idx*0.012)+"s";
       const shades = ["#EDEBF5","#DCE3F2","#C7E8DC","#A9DFC4","#7FD3A9","#4ECDB6"];
       cell.style.background = shades[n];
       cell.textContent = d.getDate();
@@ -531,7 +732,7 @@
 
   function showDayDetail(d, state){
     const box = document.getElementById("dayDetail");
-    box.classList.add("show");
+    box.classList.remove("show");
     document.getElementById("ddTitle").textContent =
       EN_DAYS[d.getDay()]+", "+d.getDate()+" "+EN_MONTHS[d.getMonth()];
     const list = document.getElementById("ddList");
@@ -543,12 +744,13 @@
         '<span style="text-decoration:'+(done?"none":"line-through")+'; opacity:'+(done?1:0.5)+'">'+h.label+'</span>';
       list.appendChild(li);
     });
+    requestAnimationFrame(()=> box.classList.add("show"));
   }
 
   // ---------- STARS ----------
   (function makeStars(){
     const layer = document.getElementById("stars");
-    for(let i=0;i<40;i++){
+    for(let i=0;i<44;i++){
       const s = document.createElement("div");
       s.className = "star";
       s.style.left = Math.random()*100+"%";
